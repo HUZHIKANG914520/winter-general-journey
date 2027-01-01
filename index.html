@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1722">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <title>送你一整个冬天 · 通用版</title>
+</head>
+<body>
+  <main id="garden" data-scene="flower" class="simple-view">
+    <section id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+      <div class="welcome-card">
+        <p class="welcome-kicker">花、星光与雪 · 冬日互动旅程</p>
+        <h1 id="welcome-title">送你一整个冬天</h1>
+        <p class="welcome-message">把花、星光与雪，收进这一场冬日旅程。<br>慢慢走，慢慢看，让冬夜在指尖亮起。</p>
+        <label class="welcome-music"><input id="welcome-music" type="checkbox" checked> 伴着音乐开启</label>
+        <label class="welcome-music"><input id="welcome-effects" type="checkbox" checked> 开启烟花音效</label>
+        <button id="begin-journey" type="button">开启冬日旅程 <span aria-hidden="true">→</span></button>
+        <p class="welcome-note">将自动前行，点击画面即可停留探索。<br>无需摄像头，也可以随时关闭音乐。</p>
+      </div>
+    </section>
+    <canvas id="view" aria-label="花瓣、光尘与蓝蝶的三维场景"></canvas>
+    <canvas id="garden-weather" aria-hidden="true"></canvas>
+    <div id="winter-world" hidden>
+      <img id="valley" alt="" decoding="async">
+      <div id="valley-light"></div>
+      <canvas id="treeView" aria-label="可以旋转和切换形态的星光圣诞树"></canvas>
+      <canvas id="winter-air" aria-hidden="true"></canvas>
+    </div>
+    <div class="scrim"></div>
+    <header>
+      <span>一整个冬天</span>
+      <nav id="chapters" aria-label="场景">
+        <button data-chapter="flower" aria-current="step">花与蓝蝶</button>
+        <button data-chapter="tree">星灯雪谷</button>
+        <button data-chapter="fireworks">冬夜烟火</button>
+        <button data-chapter="cabin">冬日小屋</button>
+      </nav>
+      <span>冬日限定</span>
+    </header>
+    <div class="copy">
+      <h1>花开的时候</h1>
+      <p id="scene-title-en" class="scene-title-en english-script" lang="en">When the Flowers Bloom</p>
+      <p id="hint">轻点花朵，或在空处引来蓝蝶</p>
+      <p id="scene-quote" class="scene-quote">愿生命一万次暴雨，一万次蝴蝶陨落，一万次山青崛起。
+愿人生脉络通达，灵魂遍地生花。</p>
+      <p id="scene-english" class="scene-english english-script" lang="en">Through ten thousand storms, ten thousand falling butterflies, and ten thousand mountains rising green,
+May the pathways of life run clear, and flowers bloom throughout the soul.</p>
+      <button class="translation-toggle" type="button" aria-expanded="false">显示英文</button>
+    </div>
+    <nav class="controls flower-controls" aria-label="花蝶操作">
+      <div class="modes" aria-label="花朵形态">
+        <button type="button" id="particle" aria-pressed="true">花蝶实景</button>
+        <button type="button" id="particle-forms" aria-pressed="false">粒子花蝶</button>
+        <button type="button" id="scatter" aria-pressed="false">散作星光</button>
+        <button type="button" id="gather" aria-pressed="false">再聚一次</button>
+        <button type="button" id="auto-morph" aria-pressed="true">自动幻化</button>
+      </div>
+      <label class="bloom" for="bloom">花瓣开合
+        <input id="bloom" type="range" min="0" max="100" value="100">
+      </label>
+      <div class="tools">
+        <button type="button" id="swarm" aria-pressed="true">蝶群</button>
+        <button type="button" id="wing" aria-pressed="false">粒子化蝶</button>
+        <button type="button" id="reset">复位</button>
+      </div>
+    </nav>
+    <nav class="controls tree-controls" aria-label="圣诞树操作" hidden>
+      <div class="modes" aria-label="圣诞树形态">
+        <button data-tree-look="0" aria-pressed="true">鎏金</button>
+        <button data-tree-look="1" aria-pressed="false">银蓝</button>
+        <button data-tree-look="2" aria-pressed="false">冷杉</button>
+        <button id="auto-tree" aria-pressed="true">自动轮换</button>
+      </div>
+      <div class="tools">
+        <button id="grow-tree">重新聚树</button>
+        <button id="tree-scatter" aria-pressed="false">星尘聚散</button>
+        <button id="ornaments" aria-pressed="true">灯饰</button>
+        <button id="sleigh">召来雪橇</button>
+      </div>
+    </nav>
+    <nav class="controls firework-controls" aria-label="烟花操作" hidden>
+      <div class="modes" aria-label="烟花样式">
+        <button data-fire-kind="0" aria-pressed="true">紫金旋焰</button>
+        <button data-fire-kind="1" aria-pressed="false">蓝色巨花</button>
+        <button data-fire-kind="2" aria-pressed="false">杏花烟火</button>
+        <button data-fire-kind="3" aria-pressed="false">流星垂瀑</button>
+      </div>
+      <div class="tools">
+        <button id="ignite">点燃</button>
+        <button id="effects" type="button" aria-pressed="false">烟花音效：关</button>
+        <button id="fire-sequence" aria-pressed="true">连放</button>
+      </div>
+    </nav>
+    <section id="cabin" hidden aria-label="冬日小屋">
+      <div id="cabin-stage">
+        <img id="cabin-background" alt="冬夜小屋里点亮的圣诞树和壁炉" draggable="false">
+        <div class="old-ui-cover old-ui-left"></div>
+        <div class="old-ui-cover old-ui-right"></div>
+        <div class="old-ui-cover old-ui-cursor"></div>
+        <div id="cabin-window" aria-hidden="true">
+          <img id="cabin-window-sky" alt="">
+          <canvas id="window-snow" width="194" height="377"></canvas>
+          <div class="window-grid"></div>
+        </div>
+        <div class="fire-glow" aria-hidden="true"></div>
+        <canvas id="cabin-lights" width="1280" height="720" aria-hidden="true"></canvas>
+        <button id="cabin-window-hotspot" aria-label="走近窗边看雪"></button>
+        <button class="cabin-secret globe-secret" type="button" aria-label="看看壁炉上的水晶球" title="看看水晶球">✦</button>
+      </div>
+      <canvas id="cabin-magic-snow" aria-hidden="true"></canvas>
+      <p id="cabin-discovery" role="status" aria-live="polite"></p>
+      <div id="cabin-keepsake" hidden role="status" aria-live="polite">
+        <span aria-hidden="true">✦</span><p>这一束光，已收进冬夜。</p>
+        <button id="cabin-keepsake-close" type="button" aria-label="收起这颗星">×</button>
+      </div>
+      <div class="cabin-caption">
+        <h1>灯火里的小屋</h1>
+        <p class="cabin-english english-script" lang="en">A Cabin Aglow</p>
+        <p>炉火、星光与雪，把冬夜装点得温柔而明亮。愿此刻安静，愿日日自在欢喜。</p>
+        <p class="cabin-english english-script" lang="en">Firelight, starlight, and snow make the winter night gentle and bright. May this moment be peaceful, and the days ahead be free and joyful.</p>
+        <button class="translation-toggle cabin-translation-toggle" type="button" aria-expanded="false">显示英文</button>
+        <div>
+          <button id="look-window">走近窗边</button>
+          <button id="look-fireplace">靠近壁炉</button>
+          <button id="cabin-look-around" hidden>环顾小屋</button>
+          <button id="cabin-keep-star" hidden>摘一颗星 ✦</button>
+        </div>
+      </div>
+    </section>
+    <section id="cabin-fireplace" hidden aria-label="壁炉旁">
+      <img id="fireplace-scene" alt="温暖的壁炉">
+      <div class="fireplace-warmth" aria-hidden="true"></div>
+      <div class="closeup-copy"><p>炉火正暖，愿这个冬天也有许多温暖的时刻。</p><p class="english-script" lang="en">By the warm fire, wishing you many warm moments this winter.</p><button id="back-from-fireplace">← 回到小屋</button></div>
+    </section>
+    <section id="cabin-closeup" hidden aria-label="窗外雪景">
+      <img id="closeup-sky" alt="">
+      <canvas id="closeup-snow"></canvas>
+      <div class="closeup-grid" aria-hidden="true"><i></i><b></b></div>
+      <div class="closeup-copy"><p>愿每一次回望，都有温柔的灯光；<br>愿每一段远行，都有星辰作伴。</p><p class="english-script" lang="en">May every look back find a gentle light;<br>May every journey be accompanied by stars.</p><button id="back-cabin">← 回到小屋</button></div>
+    </section>
+    <section id="stargazing" hidden aria-label="星空下的心愿">
+      <div class="sky-background" aria-hidden="true"></div><canvas id="sky-motion" aria-hidden="true"></canvas>
+      <div class="sky-heading"><p>冬夜星空</p><h1>抬头看看星空</h1><p class="sky-title-en english-script" lang="en">A Look at the Stars</p><span>点亮三颗星，读一读藏在光里的冬日句子。</span></div>
+      <div class="sky-stars" aria-label="点亮星星">
+        <button class="sky-star star-one" data-star="0" aria-label="点亮第一颗星"><span>✦</span></button>
+        <button class="sky-star star-two" data-star="1" aria-label="点亮第二颗星"><span>✦</span></button>
+        <button class="sky-star star-three" data-star="2" aria-label="点亮第三颗星"><span>✦</span></button>
+        <button class="sky-star star-secret" data-star="3" aria-label="打开藏起来的星光" hidden><span>✦</span></button>
+      </div>
+      <div class="sky-card" aria-live="polite"><p id="sky-kicker">星光下的话</p><p id="sky-message">抬头看看，星光一直都在。</p><p id="sky-english" class="english-script" lang="en" hidden></p><small id="sky-progress">找到的星光 0 / 3</small></div>
+      <form id="wish-form"><label for="wish-input">给这片星空留一句心愿</label><div><input id="wish-input" maxlength="36" placeholder="写下心愿，或让它留在心里"><button type="submit">放飞心愿</button></div><small>心愿只在当前页面显示，关闭后消失。</small></form>
+      <p id="wish-flight" aria-live="polite"></p>
+      <button id="sky-back" type="button">← 回到旅程</button>
+      <button id="sky-trails" type="button" aria-pressed="false">星轨模式</button>
+    </section>
+    <div id="utility">
+      <button id="sky-open" type="button">抬头看星空 ✦</button>
+      <button id="sleigh-shortcut" type="button" hidden>召来雪橇</button>
+      <button id="explore" type="button" aria-expanded="false">更多操作</button>
+      <button id="hands" aria-expanded="false">手势</button>
+      <button id="sound" aria-pressed="false">音乐</button>
+      <button id="music-settings" type="button" aria-expanded="false">选曲</button>
+      <label aria-label="音量"><input type="range" id="volume" aria-label="音乐音量" min="0" max="100" value="58"></label>
+      <button id="journey-play" aria-pressed="false">连看</button>
+      <button id="next-chapter">下一幕 →</button>
+    </div>
+    <aside id="music-panel" hidden aria-label="小屋配乐">
+      <button id="close-music" type="button" class="close" aria-label="关闭选曲">×</button>
+      <h2>选择一首歌</h2>
+      <p>可以选择喜欢的本地音频在小屋播放，也可以继续使用原来的配乐。</p>
+      <button id="select-tribute" type="button">选择本地音频</button>
+      <button id="restore-tribute" type="button" hidden>恢复原配乐</button>
+      <input id="tribute-file" type="file" accept="audio/*" hidden>
+      <p id="tribute-status" role="status">当前：原配乐</p>
+      <small>所选音频仅在本次打开网页时使用，不会自动包含在分享的文件中。</small>
+    </aside>
+    <aside id="hand-panel" hidden>
+      <button id="close-hands" type="button" class="close" aria-label="关闭手势">×</button>
+      <h2>手势控制</h2>
+      <p id="gesture-guide">张掌移动 · 引蝶并转动视角<br>握拳拢花 · V 手势切换花蝶、粒子与散开</p>
+      <video id="camera" playsinline muted hidden></video>
+      <p id="hand-status" role="status">摄像头开启后，在本机识别手势。</p>
+      <button type="button" id="enable-camera">开启摄像头</button>
+    </aside>
+    <p id="loading" role="status">正在载入花与蓝蝶…</p>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <details class="credits">
+      <summary>素材</summary>
+      <p>粒子花从牡丹三维模型表面取样。蓝闪蝶添加扇翼、飞行与粒子形态。</p>
+      <p><a href="https://vinish.dev/free-3d-models/deer-elk-and-moose" target="_blank" rel="noopener">Reindeer Bull · vinish.dev</a>，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>；动画模型用于雪橇场景。</p>
+      <p><a href="https://sketchfab.com/3d-models/rose-scan-48bc8f9448184489807301064d5dd538" target="_blank" rel="noopener">Bandit · Rose Scan</a>，由 paprika3D 优化，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
+      <p><a href="https://grab3d.com/models/animals/butterfly/" target="_blank" rel="noopener">Grab3D · Blue Morpho Butterfly</a>，CC0</p>
+      <p><a href="https://github.com/scsunchen/particle-xmas-tree" target="_blank" rel="noopener">scsunchen · particle-xmas-tree</a>，基于原工程适配雪谷、三种形态与交互。</p>
+      <p>花园背景根据参考图由 ImageGen 生成，雪谷背景和雪橇图像由 ImageGen 生成，小屋和烟花背景由 ImageGen 生成并叠加互动。花、蝶、树、烟花和光尘实时渲染。配乐沿用项目原有音轨，烟花音效由 Sound 生成并调节音量。</p>
+      <p>牡丹模型：Mint Pink Peony Flower，CC0，已改色并调整。Three.js、meshoptimizer · MIT。MediaPipe Tasks Vision · Apache 2.0。</p>
+    </details>
+  </main>
+  <!-- local assets -->
+  <script src="assets.js"></script>
+  <script src="vendor/three.js"></script>
+  <script src="vendor/geometry-utils-classic.js"></script>
+  <script src="vendor/meshopt-classic.js"></script>
+  <script src="vendor/gltf-loader-classic.js"></script>
+  <script src="materials.js"></script>
+  <script src="parts.js"></script>
+  <script src="scene.js"></script>
+  <script src="garden-weather.js"></script>
+  <script src="tree-core.js"></script>
+  <script src="fireworks-core.js"></script>
+  <script src="reindeer.js"></script>
+  <script src="journey.js"></script>
+  <script src="cabin.js"></script>
+  <script src="translations.js"></script>
+  <script src="star-adapter.js"></script>
+  <script src="star-gift.js"></script>
+  <script src="gestures.js"></script>
+  <script src="stargazing.js"></script>
+  <script src="music-settings.js"></script>
+  <div hidden>Reindeer Bull by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). 模型已用于雪橇动画。</div>
+</body>
+</html>
